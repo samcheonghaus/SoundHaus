@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   ============================================================================
-  SoundHaus — PC 소리 녹음기 (유튜브 등 재생 중인 소리를 바로 MP3로)
+  SoundHaus — Studio (유튜브 등 재생 중인 소리를 바로 MP3로)
   Records the sound playing on your PC (a browser tab or the whole system)
 
   Copyright (C) 2026  Kim Jin Baek (samcheonghaus)
@@ -18,7 +18,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SoundHaus — PC 소리 녹음기</title>
+<title>SoundHaus — Studio</title>
 <link id="fav" rel="icon" href="">
 <style>
   :root{
@@ -76,7 +76,7 @@
   .how .tip{margin-top:10px; font-size:12.5px; color:var(--muted); line-height:1.6;}
   .how b{color:var(--ink);}
 
-  /* 녹음 목록 */
+  /* 녹화 · 녹음 원본 */
   #empty{color:var(--muted); padding:8px 0;}
   .item{border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px;}
   .item .top{display:flex; align-items:center; gap:10px;}
@@ -89,22 +89,36 @@
   .item .prog{color:var(--accent); font-size:12.5px;}
   .item.saved{border-color:#B9D7C4;}
   footer{max-width:860px; margin:0 auto; padding:0 20px 30px; color:var(--muted); font-size:12px; line-height:1.6;}
+ :root{--bg:#edf2f6;--accent:#10675f;--muted:#56677a;--ink:#142539;--rec:#e23b48}
+.hin,main{max-width:1040px}main{gap:14px} .hin{padding-block:18px}header b{font-size:21px;letter-spacing:-.8px}header span{letter-spacing:2px;color:var(--accent);font-weight:bold;font-size:11px}
+.mark{background:#102235;width:36px;height:36px}nav{display:flex;gap:5px;flex-wrap:wrap}nav button{border:none;font-weight:650;padding:12px 20px;background:transparent}nav button.active{background:#102235;color:white}
+#studio{background:#102235;color:white;border-radius:18px;padding:26px;display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:center}
+#screen{background:#081320;aspect-ratio:16/9;position:relative;border-radius:12px;overflow:hidden;display:grid;place-items:center}#live{width:100%;height:100%;position:absolute;object-fit:contain}
+#guide{position:relative;line-height:2.1;color:#c4d4e4;padding:15px}#guide b{font-size:18px;color:white;display:block;margin-bottom:6px}#guide i{font-style:normal;color:#54dbc0;margin-right:8px}
+#recRow{gap:16px}#recInfo{min-width:155px}#status{color:#c3d3e4;line-height:1.6}#status.rec,#status.warn{color:#ff9e99}#status.ok{color:#6edec8}
+#timer{font-size:44px}#recBtn{width:90px;height:90px;border:5px solid #563244;box-shadow:none} .bar{background:#2c4259}
+#ctrlRow button{background:#20384e;border:none;color:white;padding:10px 12px}#ctrlRow #stopBtn{background:#0f8173}#ctrlRow .size{color:#b9c8d7}#ctrlRow{margin-top:24px}
+#editorFrame{width:100%;border:0;border-radius:16px;height:240px}summary{cursor:pointer;font-weight:600}#titleRow{margin-top:0}#titleHint{margin-bottom:16px} .opts{line-height:1.6}.card{border:none}#note{line-height:1.65;color:var(--muted);font-size:13px} [hidden]{display:none!important}#optVideo{accent-color:var(--accent)} #list .item video{max-height:235px}
+@media(max-width:820px){#studio{grid-template-columns:1fr;padding:16px}#screen{aspect-ratio:auto;min-height:180px}main{padding:12px}nav button{padding:9px 10px}.card{padding:16px}#titleRow{flex-wrap:wrap}#titleRow input{min-width:160px}}
 </style>
 </head>
 <body>
 <header><div class="hin">
-  <div class="mark">S</div>
-  <div><b>SoundHaus</b> <span data-i="sub">· PC에서 나는 소리를 바로 녹음</span></div>
-  <button id="langBtn">EN</button>
+  <div class="mark"><svg viewBox="0 0 32 32" width="28" stroke="#64e5ca" stroke-width="3" stroke-linecap="round"><path d="M5 14v4M10 9v14M16 4v24M22 11v10M27 14v4"/></svg></div>
+  <div><b>SoundHaus</b> <span data-i="sub">STUDIO</span></div>
+  <button id="langBtn" title="녹음기 언어 / Recorder language">EN</button>
 </div></header>
 
 <main>
-  <section class="card">
+  <nav><button id="captureTab">화면 녹화</button><button id="audioTab">소리만 녹음</button><button id="editTab">영상 편집</button><button id="openLocal" style="margin-left:auto;background:white">＋ 파일 열기</button></nav>
+  <iframe hidden id="editorFrame" title="영상 편집기"></iframe>
+  <section id="studio">
+   <div id="screen"><video muted playsinline autoplay id="live"></video><div id="guide"><b>유튜브 탭을 준비하세요</b><i>01</i> 다른 탭에서 영상을 일시정지하세요.<br><i>02</i> 시작 버튼을 누르고 해당 탭을 선택하세요.<br><i>03</i> 탭 오디오 공유를 켜고 영상을 재생하세요.</div></div><div>
     <div id="recRow">
       <button id="recBtn" data-i="btnRec">녹음</button>
       <div id="recInfo">
         <div id="timer">00:00</div>
-        <div id="status" data-i="stIdle">녹음 버튼을 누르고, 녹음할 유튜브 탭을 고르세요.</div>
+        <div id="status" role="status" data-i="stIdle">시작 버튼을 눌러 공유할 탭을 선택하세요.</div>
         <div class="meter"><label>L</label><div class="bar"><i id="mL"></i></div></div>
         <div class="meter"><label>R</label><div class="bar"><i id="mR"></i></div></div>
       </div>
@@ -115,19 +129,21 @@
       <button id="cancelBtn" class="danger" disabled data-i="btnCancel">취소 (버리기)</button>
       <span class="size" id="sizeInfo"></span>
     </div>
-    <div id="titleRow"><label data-i="tLabel">곡 제목</label>
-      <input id="songTitle" data-ph="tPh" placeholder="유튜브 주소를 붙여넣으면 제목이 자동으로 들어갑니다 (직접 써도 됩니다)">
+    </div></section>
+<section id="options" class="card">
+<div id="titleRow"><label data-i="tLabel">파일 제목</label>
+      <input id="songTitle" data-ph="tPh" placeholder="선택 사항 · 비워 두면 날짜와 시간으로 저장합니다">
       <button id="pasteBtn" data-i="tPaste">📋 주소 붙여넣기</button></div>
-    <div id="titleHint" data-i="tHint">유튜브 탭에서 Ctrl+L → Ctrl+C로 주소를 복사한 뒤 여기서 붙여넣기. 녹음 전·후 아무 때나 됩니다.</div>
-    <div class="opts">
+    <div id="titleHint" data-i="tHint">주소 없이 녹화할 수 있습니다. 제목 검색을 사용할 때만 영상 ID를 외부 제목 조회 서비스에 보냅니다.</div>
+    <details><summary>녹화 설정 · 화질, 마이크, 자동 시작 및 정지</summary><div class="opts"><label>예약 정지 <input id="limit" type="number" min="0" max="1440" step="0.1" value="0" style="border:1px solid #bac8cc;border-radius:6px;padding:6px;width:76px"> 분 (0은 제한 없음)</label><label><input type="checkbox" id="waitSound" checked>소리가 나면 시작 (끄면 준비 즉시 시작)</label>
       <div>
-        <label><input type="checkbox" id="optAutoStop" checked> <span data-i="optAutoStop">곡이 끝나면 자동 정지</span></label>
+        <label><input type="checkbox" id="optAutoStop"> <span data-i="optAutoStop">무음이 이어지면 자동 정지</span></label>
         <div class="sub"><span data-i="optSilence">무음이</span>
           <select id="optSilSec"><option value="2" selected>2</option><option value="3">3</option><option value="5">5</option><option value="8">8</option></select>
           <span data-i="optSecLong">초 이어지면 정지</span></div>
       </div>
-      <label><input type="checkbox" id="optVideo"> <span data-i="optVideo">🎬 영상도 함께 녹화 (MP4)</span></label>
-      <label><input type="checkbox" id="optTrim" checked> <span data-i="optTrim">앞뒤 무음 자동 자르기</span></label>
+      <label hidden><input type="checkbox" id="optVideo" checked> <span data-i="optVideo">🎬 영상도 함께 녹화 (MP4)</span></label>
+      <label><input type="checkbox" id="optTrim" checked> <span data-i="optTrim">오디오 파일 앞뒤 무음 자르기</span></label>
       <label><input type="checkbox" id="optSplit"> <span data-i="optSplit">자동 정지 끄면: 무음에서 곡마다 나누기</span></label>
       <label><input type="checkbox" id="optMic"> <span data-i="optMic">마이크도 함께 녹음 (노래·연주 따라하기)</span></label>
       <label><span data-i="optVQ">영상 화질</span>
@@ -137,22 +153,11 @@
         <select id="optKbps"><option value="128">128 kbps</option><option value="192" selected>192 kbps</option><option value="256">256 kbps</option><option value="320">320 kbps</option></select>
       </label>
     </div>
-  </section>
-
-  <section class="card how">
-    <h3 data-i="howTitle">사용 방법</h3>
-    <ol>
-      <li data-ih="how1"></li>
-      <li data-ih="how2"></li>
-      <li data-ih="how3"></li>
-      <li data-ih="how4"></li>
-    </ol>
-    <p class="tip" data-ih="howTip">탭이 아닌 다른 프로그램(멜론, 스포티파이 앱 등)의 소리를 녹음하려면 공유 창에서 <b>'전체 화면'</b>을 고르고 <b>'시스템 오디오도 공유'</b>를 켜세요 (Windows). 소리는 스피커를 거치지 않고 디지털로 바로 녹음되므로 볼륨을 줄이거나 다른 소리가 나도 녹음 품질에는 영향이 없습니다. 단, 탭 녹음에서는 그 탭의 광고 소리도 함께 녹음됩니다.</p>
-  </section>
-
+  </details></section>
+<div id="note">PC용 Chrome · Edge 권장 &nbsp; / &nbsp; 녹화 중 브라우저의 공유 중지를 눌러도 편집기로 연결됩니다. 창을 닫기 전에 필요한 파일을 저장하세요. MP4 편집본 저장 시 인터넷에서 FFmpeg 엔진(약 31 MB)을 불러옵니다.</div>
   <section class="card list">
-    <h3 data-i="listTitle">녹음 목록</h3>
-    <div id="empty" data-i="listEmpty">아직 녹음이 없습니다.</div>
+    <h3 data-i="listTitle">녹화 · 녹음 원본</h3>
+    <div id="empty" data-i="listEmpty">녹화하거나 녹음한 원본이 여기에 표시됩니다.</div>
     <div id="list"></div>
   </section>
 </main>
@@ -162,25 +167,25 @@
 /* ═══════════ 언어 ═══════════ */
 const I18N = {
   ko:{
-    sub:'· PC에서 나는 소리를 바로 녹음', appTitle:'SoundHaus — PC 소리 녹음기',
+    sub:'STUDIO', appTitle:'SoundHaus — Studio',
     tabWait:'재생을 기다리는 중', tabRec:'녹음 중', tabPaused:'일시정지', tabEnding:'곧 자동 정지', tabDone:'녹음 완료 — 저장하세요', btnRec:'녹음', btnRecOn:'녹음 중', btnPause:'❚❚ 일시정지', btnResume:'▶ 이어서',
-    btnStop:'■ 정지 · 저장', btnCancel:'취소 (버리기)',
-    stIdle:'녹음 버튼을 누르고, 녹음할 유튜브 탭을 고르세요.',
+    btnStop:'■ 정지', btnCancel:'취소 (버리기)',
+    stIdle:'시작 버튼을 눌러 공유할 탭을 선택하세요.',
     stPick:'공유 창에서 유튜브 탭을 클릭하고 [공유]를 누르세요.',
-    stWait:'준비 완료 — 유튜브에서 재생을 시작하세요. (소리가 나면 녹음이 시작됩니다)',
-    stRec:'● 녹음 중', stPaused:'일시정지됨', stSilentIn:'무음 감지 — {s}초 후 자동 정지',
-    stCanceled:'공유를 취소했습니다.', stNoAudio:'소리가 함께 공유되지 않았습니다. 다시 녹음을 누르고 "탭 오디오도 공유"(또는 "시스템 오디오도 공유")를 켜 주세요.',
+    stWait:'준비 완료 — 유튜브에서 재생을 시작하세요. (소리가 나면 시작됩니다)',
+    stRec:'● 기록 중', stPaused:'일시정지됨', stSilentIn:'무음 감지 — {s}초 후 자동 정지',
+    stCanceled:'공유를 취소했습니다.', stNoAudio:'소리가 함께 공유되지 않았습니다. 다시 시작 버튼을 누르고 "탭 오디오도 공유"(또는 "시스템 오디오도 공유")를 켜 주세요.',
     stErr:'녹음을 시작하지 못했습니다: ', stNoSupport:'이 브라우저는 소리 녹음을 지원하지 않습니다. PC의 크롬이나 엣지에서 열어 주세요.',
-    tLabel:'곡 제목', tPh:'유튜브 주소를 붙여넣으면 제목이 자동으로 들어갑니다 (직접 써도 됩니다)', tPaste:'📋 주소 붙여넣기',
-    tHint:'유튜브 탭에서 Ctrl+L → Ctrl+C로 주소를 복사한 뒤 여기서 붙여넣기. 녹음 전·후 아무 때나 됩니다.',
+    tLabel:'파일 제목', tPh:'선택 사항 · 비워 두면 날짜와 시간으로 저장합니다', tPaste:'주소로 제목 찾기',
+    tHint:'주소 없이 녹화할 수 있습니다. 제목 검색을 사용할 때만 영상 ID를 외부 제목 조회 서비스에 보냅니다.',
     tFetching:'제목을 가져오는 중…', tGot:'제목을 넣었습니다 ✓', tApplied:'방금 녹음한 파일 이름을 바꿨습니다 ✓', tFail:'제목을 가져오지 못했습니다 (인터넷 연결 확인). 직접 써 주세요.', tNoClip:'복사한 주소가 없습니다. 유튜브 탭에서 Ctrl+L → Ctrl+C를 먼저 해 주세요.',
-    stDone:'녹음을 마쳤습니다. 아래 목록에서 저장하세요.', stDoneN:'{n}곡으로 나눠 저장 목록에 넣었습니다.', stAutoStopped:'곡이 끝나 자동으로 정지했습니다.',
+    stDone:'완료했습니다. 아래 목록에서 원본을 저장할 수 있습니다.', stDoneN:'{n}곡으로 나눠 저장 목록에 넣었습니다.', stAutoStopped:'무음이 감지되어 자동으로 정지했습니다.',
     stNothing:'녹음된 소리가 없습니다. 재생 중인 탭과 "탭 오디오도 공유"를 확인해 주세요.', stDiscarded:'녹음을 버렸습니다.',
     stMicFail:'마이크를 켜지 못해 PC 소리만 녹음합니다.',
     optVideo:'🎬 영상도 함께 녹화 (MP4)', saveVid:'영상 저장 ({f})',
     stVidFail:'이 PC에서는 영상 녹화가 되지 않아 소리만 녹음합니다. (재생을 시작하면 녹음됩니다)',
     stVidNone:'영상이 녹화되지 않아 소리만 저장 목록에 넣었습니다. 크롬·엣지를 최신으로 업데이트한 뒤 다시 해 보세요.',
-    optAutoStop:'곡이 끝나면 자동 정지', optSilence:'무음이', optSecLong:'초 이어지면 정지', optTrim:'앞뒤 무음 자동 자르기',
+    optAutoStop:'무음이 이어지면 자동 정지', optSilence:'무음이', optSecLong:'초 이어지면 정지', optTrim:'오디오 파일 앞뒤 무음 자르기',
     optSplit:'자동 정지 끄면: 무음에서 곡마다 나누기', optMic:'마이크도 함께 녹음 (노래·연주 따라하기)', optQuality:'MP3 음질', optVQ:'영상 화질', vqNormal:'보통 (용량 작게)', vqHigh:'높음 (용량 2배)',
     howTitle:'사용 방법',
     how1:'유튜브를 <b>다른 탭</b>에 열어 둡니다.',
@@ -188,14 +193,14 @@ const I18N = {
     how3:'유튜브에서 <b>재생</b>. 소리가 나면 녹음이 시작되고, 곡이 끝나면(무음 2초) 저절로 멈춥니다. 녹음 중에는 위쪽 탭 줄의 SoundHaus 탭에 <b>● 빨간 점과 시간</b>이 표시되고, 끝나면 <b>✓ 초록 표시</b>로 바뀝니다.',
     how4:'목록에서 <b>MP3로 저장</b> (영상을 켰다면 <b>영상 저장</b>).',
     howTip:'공유 창 아래 <b>\'탭 오디오도 공유\'</b>는 기본으로 켜져 있습니다 — 꺼져 있으면 켜 주세요. <b>영상</b>은 탭에 보이는 크기 그대로 녹화되므로, 유튜브를 <b>전체 화면(F 키)</b>으로 재생하면 가장 선명합니다. 탭이 아닌 다른 프로그램(멜론, 스포티파이 앱 등)의 소리를 녹음하려면 공유 창에서 <b>\'전체 화면\'</b>을 고르고 <b>\'시스템 오디오도 공유\'</b>를 켜세요 (Windows). 소리는 스피커를 거치지 않고 디지털로 바로 녹음되므로 볼륨을 줄이거나 주변이 시끄러워도 녹음 품질에는 영향이 없습니다. 단, 탭 녹음에서는 그 탭의 광고 소리도 함께 녹음됩니다.',
-    listTitle:'녹음 목록', listEmpty:'아직 녹음이 없습니다.',
+    listTitle:'녹화 · 녹음 원본', listEmpty:'녹화하거나 녹음한 원본이 여기에 표시됩니다.',
     saveMp3:'MP3로 저장', saveWav:'WAV로 저장 (무손실)', del:'삭제', encoding:'MP3 만드는 중… {p}%', saved:'저장했습니다 ✓',
     cfDel:'이 녹음을 삭제할까요? 저장하지 않았다면 되돌릴 수 없습니다.', libFail:'MP3 모듈을 불러오지 못했습니다 (인터넷 연결 필요). WAV로는 저장할 수 있습니다.',
-    recName:'녹음', memo:'용량 약 {m}MB',
+    recName:'SoundHaus', memo:'용량 약 {m}MB',
     foot:'녹음한 음악은 개인 감상용으로만 사용하세요. 저작권이 있는 음악을 다시 올리거나 배포하면 저작권법 위반이 될 수 있습니다. 녹음 파일은 이 컴퓨터 안에만 있으며 어디에도 업로드되지 않습니다. · SoundHaus · GPLv3 · © 2026 Kim Jin Baek',
   },
   en:{
-    sub:'· record the sound playing on your PC', appTitle:'SoundHaus — PC audio recorder',
+    sub:'STUDIO', appTitle:'SoundHaus — PC audio recorder',
     tabWait:'Waiting for playback', tabRec:'Recording', tabPaused:'Paused', tabEnding:'stopping soon', tabDone:'Done — save it', btnRec:'Record', btnRecOn:'Recording', btnPause:'❚❚ Pause', btnResume:'▶ Resume',
     btnStop:'■ Stop · Save', btnCancel:'Cancel (discard)',
     stIdle:'Press Record, then pick the YouTube tab to record.',
@@ -228,7 +233,7 @@ const I18N = {
     foot:'Use recordings for personal listening only. Re-uploading or sharing copyrighted music may infringe copyright. Recordings stay on this computer and are never uploaded. · SoundHaus · GPLv3 · © 2026 Kim Jin Baek',
   }
 };
-let LANG = (navigator.language||'').toLowerCase().startsWith('ko') ? 'ko' : 'en';
+let LANG='ko';
 const T = k => I18N[LANG][k] ?? k;
 function applyLang(){
   document.documentElement.lang = LANG;
@@ -302,19 +307,21 @@ let S = null;                   /* 현재 녹음 세션 */
 
 function syncButtons(){
   const on = !!S;
-  $('recBtn').disabled = on;
+  for(const id of ['captureTab','audioTab','editTab','openLocal','waitSound'])$(id).disabled=on||picking;
+  $('recBtn').disabled = on||picking;
   $('recBtn').classList.toggle('on', on && S.started && !S.paused);
-  $('recBtn').textContent = on ? T('btnRecOn') : T('btnRec');
+  $('recBtn').textContent = LANG==='en'?(on?T('btnRecOn'):T('btnRec')):on?(S.paused?'일시정지':S.started?'기록 중':'대기 중'):$('optVideo').checked?'녹화 시작':'녹음 시작';
   $('pauseBtn').disabled = !on;
   $('pauseBtn').textContent = (on && S.paused) ? T('btnResume') : T('btnPause');
   $('stopBtn').disabled = !on;
+  $('stopBtn').textContent=LANG==='ko'&&$('optVideo').checked?'■ 정지 후 편집':T('btnStop');
   $('cancelBtn').disabled = !on;
   $('optVideo').disabled = on; $('optMic').disabled = on; $('optVbr').disabled = on;   /* 녹음 중에 바꾸면 반영되지 않으므로 잠금 */
 }
 
 async function startRec(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){ setStatus('stNoSupport','warn'); return; }
-  setStatus('stPick');
+  setStatus('stPick');$('timer').textContent='00:00';
   /* 오디오 엔진은 '녹음' 버튼을 누른 그 순간에 만들어야 크롬이 멈춤 상태로 두지 않습니다 */
   const ctx = new AudioContext({ latencyHint:'playback' });
   const workletReady = loadWorklet(ctx);
@@ -393,6 +400,9 @@ async function setupSession(ctx, stream, useWorklet){
   aTracks[0].addEventListener('ended', ()=>{ if(S) stopRec(false); });   /* 크롬의 '공유 중지'를 누른 경우 */
   syncButtons();
   setStatus('stWait');
+  if(wantVideo){$('guide').hidden=true;$('live').srcObject=stream;$('live').play().catch(()=>{})}
+  if(!$('waitSound').checked)beginCapture();
+  if(aTracks[0].readyState==='ended'||(wantVideo&&vTrack?.readyState==='ended')){stopRec(false);return}
   clearInterval(tickTimer); tickTimer = setInterval(tick, 150);
   tick();
 }
@@ -406,7 +416,7 @@ function hookRecorder(mr){
     console.warn('MediaRecorder error', ev && ev.error);
     S.vErr = (ev && ev.error && (ev.error.message || ev.error.name)) || 'MediaRecorder error';
     const next = VTYPES.find(t=> /webm/.test(t) && MediaRecorder.isTypeSupported(t));
-    if(/mp4/.test(S.vType) && next){
+    if(/mp4/.test(S.vType) && next && !S.vBytes){
       try{
         const r2 = new MediaRecorder(S.vStream, { mimeType:next, videoBitsPerSecond:vbr(), audioBitsPerSecond:192000, videoKeyFrameIntervalDuration:2000 });
         S.mr = r2; S.vType = r2.mimeType || next; S.vChunks = []; S.vBytes = 0; hookRecorder(r2);
@@ -463,6 +473,12 @@ async function pickVideoType(stream){
   return '';
 }
 
+function beginCapture(){
+ S.started=true;setStatus(S.vidFail?'stVidFail':'stRec',S.vidFail?'warn':'rec');syncButtons();
+ if(S.mr && S.mr.state==='inactive'){
+ try{ S.mr.start(1000); S.vT0=performance.now();S.vPausedMs=0;S.vPauseAt=0 }catch(e){S.vidFail=true;setStatus('stVidFail','warn')}
+ }
+}
 function onChunk(l, r){
   if(!S || S.paused || S.ending) return;
   let peak = 0;
@@ -471,15 +487,14 @@ function onChunk(l, r){
   /* 소리가 처음 날 때부터 녹음 (재생 버튼 누르기 전의 무음은 버림) */
   if(!S.started){
     if(!loud) return;
-    S.started = true; setStatus('stRec','rec'); syncButtons();
-    if(S.mr && S.mr.state==='inactive'){
-      try{ S.mr.start(1000); S.vT0 = performance.now(); S.vPausedMs = 0; S.vPauseAt = 0; }catch(e){ S.vidFail = true; setStatus('stVidFail','warn'); }
-    }
+    beginCapture();
   }
   S.L.push(toI16(l)); S.R.push(toI16(r)); S.frames += l.length;
   /* 곡이 끝났는지: 소리가 1초 넘게 난 뒤, 무음이 설정한 초만큼 이어지면 자동 정지 */
   if(loud){ S.heard += l.length; S.silent = 0; }
   else S.silent += l.length;
+  const limit=Number($('limit').value);
+  if(limit>0&&S.frames>=limit*60*S.sr){S.ending=true;setTimeout(()=>stopRec(false),0);return}
   if($('optAutoStop').checked && S.heard > S.sr && S.silent >= (+$('optSilSec').value)*S.sr){
     S.ending = true;
     setTimeout(()=> stopRec(true), 0);
@@ -533,6 +548,7 @@ function tick(){
 async function closeSession(){
   if(!S) return null;
   const s = S; S = null;
+  $('live').srcObject=null;$('guide').hidden=false;
   /* 영상 실제 길이 (일시정지한 시간은 뺌) — 파일에 써 넣어 진행 막대가 움직이게 함 */
   if(s.vT0) s.vDur = (performance.now() - s.vT0 - s.vPausedMs - (s.vPauseAt ? performance.now() - s.vPauseAt : 0)) / 1000;
   try{ s.node.detach(); }catch(e){}
@@ -555,15 +571,17 @@ async function stopRec(auto){
   const L = joinChunks(s.L, s.frames), R = joinChunks(s.R, s.frames);
   s.L = s.R = null;
   const segs = findSegments(L, R, s.sr, $('optTrim').checked || auto, !video && !$('optAutoStop').checked && $('optSplit').checked);
+  if(video&&!segs.length)segs.push([0,s.frames]);
   if(!segs.length){ tabIdle(); setStatus('stNothing','warn'); return; }
   const typed = $('songTitle').value.trim();
   const base = typed || defaultName();
   if(typed){ $('songTitle').value = ''; titleHint(''); }
   segs.forEach(([a,b],i)=> addRecording(
     segs.length>1 ? `${base}_${String(i+1).padStart(2,'0')}` : base,
-    s.sr, L.slice(a,b), R.slice(a,b), video));
+    s.sr, a===0&&b===L.length?L:L.slice(a,b), a===0&&b===R.length?R:R.slice(a,b), video));
   setTab('done', '✓ ' + T('tabDone'));
   if(document.visibilityState==='visible') setTimeout(()=>{ if(!S) tabIdle(); }, 4000);
+  if(s.vidFail && video){alert('영상 인코더가 중단되어 일부 장면이 빠졌을 수 있습니다. 원본을 확인하세요.')}
   if(s.wantVideo && !video){ setStatus('stVidNone','warn'); if(s.vErr) $('status').textContent += ' [' + s.vErr + ']'; }
   else if(segs.length>1) setStatus('stDoneN','ok',{n:segs.length});
   else setStatus(auto ? 'stAutoStopped' : 'stDone','ok');
@@ -605,7 +623,7 @@ function findSegments(L, R, sr, trim, split){
 }
 function defaultName(){
   const d=new Date(), p=x=>String(x).padStart(2,'0');
-  return `${T('recName')}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+  return `${T('recName')}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
 /* ═══════════ 파일 만들기 ═══════════ */
@@ -853,7 +871,7 @@ async function saveBlob(blob, name){
 }
 const safeName = s => (String(s).trim() || defaultName()).replace(/[\\/:*?"<>|]+/g,'_');
 
-/* ═══════════ 곡 제목 자동 넣기 ═══════════
+/* ═══════════ 파일 제목 자동 넣기 ═══════════
    크롬은 공유한 탭의 제목을 알려주지 않으므로, 유튜브 주소를 받아 공개 oEmbed 로 제목을 가져옵니다 */
 const ytId = u=>{ const m = String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/); return m ? m[1] : null; };
 async function fetchYtTitle(url){
@@ -884,14 +902,14 @@ async function handleTitleInput(v){
   if(!ytId(v)) return false;
   titleHint('tFetching');
   const t = await fetchYtTitle(v);
-  if(t) useTitle(t); else { $('songTitle').value = ''; titleHint('tFail'); }
+  if(t){$('songTitle').value=t;titleHint('tGot')} else titleHint('tFail');
   return true;
 }
 $('songTitle').addEventListener('paste', e=>{
   const v = (e.clipboardData || window.clipboardData).getData('text');
   if(ytId(v)){ e.preventDefault(); handleTitleInput(v); }
 });
-$('songTitle').addEventListener('change', e=>{ const v = e.target.value.trim(); if(!ytId(v) && v && !S) useTitle(v); else handleTitleInput(v); });
+$('songTitle').addEventListener('change', e=>{ const v = e.target.value.trim(); if(ytId(v))handleTitleInput(v); });
 $('pasteBtn').onclick = async ()=>{
   let v = '';
   try{ v = await navigator.clipboard.readText(); }catch(e){}
@@ -909,7 +927,7 @@ function withId3Title(blob, title){
   return new Blob([hd, fr, blob], { type: blob.type });
 }
 
-/* ═══════════ 녹음 목록 ═══════════ */
+/* ═══════════ 녹화 · 녹음 원본 ═══════════ */
 const recs = new Map(); let recSeq = 0;
 function addRecording(name, sr, L, R, video){
   const id = ++recSeq, rec = { id, name, sr, L, R, video, saved:false, auto: name.startsWith(T('recName')+'_') || name.startsWith(I18N.ko.recName+'_') || name.startsWith(I18N.en.recName+'_'),
@@ -919,7 +937,7 @@ function addRecording(name, sr, L, R, video){
   if(video) el.classList.add('vid');
   el.innerHTML = `<div class="top"><input value=""><span class="dur">${fmtTime(L.length/sr)}</span></div>
     ${video ? `<video controls preload="metadata" src="${rec.url}"></video>` : `<audio controls preload="metadata" src="${rec.url}"></audio>`}
-    <div class="btns">${video ? '<button class="primary" data-a="vid"></button>' : ''}<button ${video?'':'class="primary"'} data-a="mp3"></button><button data-a="wav"></button>
+    <div class="btns">${video ? '<button class="primary" data-a="edit">영상 편집</button><button data-a="vid"></button>' : ''}<button ${video?'':'class="primary"'} data-a="mp3"></button><button data-a="wav"></button>
       <button class="danger" data-a="del"></button><span class="prog"></span></div>`;
   el.querySelector('input').value = name;
   el.querySelector('input').oninput = e=>{ rec.name = e.target.value; rec.auto = false; };
@@ -927,7 +945,7 @@ function addRecording(name, sr, L, R, video){
   el.querySelector('.btns').onclick = e=> itemAction(rec, el, e.target.dataset.a);
   refreshItemLabels(el);
   $('list').prepend(el);
-  $('empty').style.display='none';
+  $('empty').style.display='none';if(video)editRecording(rec);
 }
 function refreshItemLabels(el){
   const vb = el.querySelector('[data-a="vid"]');
@@ -939,6 +957,7 @@ function refreshItemLabels(el){
 async function itemAction(rec, el, a){
   if(!a) return;
   const prog = el.querySelector('.prog');
+  if(a==='edit')return editRecording(rec);
   if(a==='del'){
     if(!rec.saved && !confirm(T('cfDel'))) return;
     URL.revokeObjectURL(rec.url); recs.delete(rec.id); el.remove();
@@ -962,9 +981,9 @@ async function itemAction(rec, el, a){
 }
 
 /* ═══════════ 버튼 ═══════════ */
-$('recBtn').onclick = ()=>{ if(!S) startRec(); };
+$('recBtn').onclick = async()=>{ if(S||picking)return; picking=true;syncButtons();try{await startRec()}finally{picking=false;syncButtons()} };
 $('stopBtn').onclick = ()=> stopRec(false);
-$('cancelBtn').onclick = cancelRec;
+$('cancelBtn').onclick = ()=>{if(confirm('현재 기록을 버릴까요?'))cancelRec()};
 $('pauseBtn').onclick = ()=>{
   if(!S) return;
   S.paused = !S.paused; S.silent = 0;
@@ -983,13 +1002,38 @@ document.addEventListener('keydown', e=>{
   if(e.key==='Escape' && S){ e.preventDefault(); stopRec(false); }              /* Esc: 정지 */
 });
 window.addEventListener('beforeunload', e=>{
-  if(S || [...recs.values()].some(r=>!r.saved)){ e.preventDefault(); e.returnValue=''; }
+  if(S || frame.contentWindow.isBusy?.() || [...recs.values()].some(r=>!r.saved)){ e.preventDefault(); e.returnValue=''; }
 });
 if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) setStatus('stNoSupport','warn');
 document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState==='visible' && !S && tabState==='done') setTimeout(()=>{ if(!S && tabState==='done') tabIdle(); }, 4000);
 });
-applyLang(); tabIdle();
+let picking=false;
+const frame=$('editorFrame');
+frame.srcdoc="<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>MP4 Cutter - 무손실 영상 자르기</title>\n<meta name=\"description\" content=\"설치 없이 브라우저에서 MP4 영상을 무손실로 자르는 도구. 영상은 서버로 전송되지 않습니다.\">\n<link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>\">\n<style>\n  :root {\n    --bg: #1e1f22; --panel: #2b2d31; --deep: #16171a; --line: #3a3d43;\n    --fg: #e6e6e6; --muted: #9aa0a6; --accent: #4c8dff; --keep: #2f9e63;\n    --cut: #e5484d; --sel: #ffb020;\n  }\n  * { box-sizing: border-box; }\n  html, body { margin: 0; background: var(--bg); color: var(--fg);\n    font-family: \"Malgun Gothic\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 14px; }\n  .wrap { max-width: 1000px; margin: 0 auto; padding: 14px 14px 30px; }\n  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }\n  header h1 { font-size: 18px; margin: 0; }\n  header .sub { color: var(--muted); font-size: 12px; }\n  button { font: inherit; color: var(--fg); background: var(--line); border: 0; border-radius: 6px;\n    padding: 7px 12px; cursor: pointer; white-space: nowrap; }\n  button:hover:not(:disabled) { background: #4a4e55; }\n  button:disabled { opacity: .45; cursor: default; }\n  button.cut { background: var(--cut); color: #fff; font-weight: bold; }\n  button.cut:hover:not(:disabled) { background: #f06b6f; }\n  button.save { background: var(--accent); color: #fff; font-weight: bold; padding: 10px 22px; font-size: 15px; }\n  button.save:hover:not(:disabled) { background: #6aa1ff; }\n  .file-info { color: var(--muted); font-size: 13px; }\n\n  #drop { border: 2px dashed #4a4e55; border-radius: 10px; padding: 50px 20px; text-align: center;\n    color: var(--muted); cursor: pointer; background: var(--deep); }\n  #drop.over { border-color: var(--accent); color: var(--fg); }\n  #drop b { color: var(--fg); font-size: 17px; display: block; margin-bottom: 8px; }\n\n  #editor { display: none; }\n  video { width: 100%; max-height: 345px; background: #000; display: block; border-radius: 6px; }\n\n  #tl { position: relative; height: 46px; margin-top: 10px; background: var(--deep); border-radius: 6px;\n    cursor: pointer; user-select: none; touch-action: none; }\n  #tl .bar { position: absolute; left: 10px; right: 10px; top: 16px; height: 12px; background: var(--keep); border-radius: 2px; overflow: hidden; }\n  #tl .seg { position: absolute; top: 0; bottom: 0; background: var(--cut); }\n  #tl .pend { position: absolute; top: 13px; height: 18px; border: 2px solid var(--sel);\n    background: repeating-linear-gradient(45deg, rgba(255,176,32,.55) 0 4px, rgba(255,176,32,.2) 4px 8px); border-radius: 2px; }\n  #tl .head { position: absolute; top: 3px; bottom: 12px; width: 2px; background: var(--accent); margin-left: -1px; }\n  #tl .head::before { content: \"\"; position: absolute; left: -6px; top: -3px; border: 7px solid transparent; border-top-color: var(--accent); }\n  #tl .ticks { position: absolute; left: 10px; right: 10px; bottom: 1px; height: 11px; font: 9px Consolas, monospace; color: #777; }\n  #tl .ticks span { position: absolute; transform: translateX(-50%); }\n  #tl .ticks span:first-child { transform: none; }\n  #tl .ticks span:last-child { transform: translateX(-100%); }\n\n  .nav { display: flex; align-items: center; gap: 4px; margin: 8px 0; flex-wrap: wrap; }\n  .time { font: bold 17px Consolas, \"Courier New\", monospace; margin-right: auto; }\n  .nav button { padding: 6px 9px; }\n\n  .panel { background: var(--panel); border-radius: 8px; padding: 12px; margin-bottom: 8px; }\n  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n  .label-cut { color: var(--cut); font-weight: bold; margin-right: 4px; }\n  input.t { width: 118px; background: var(--deep); color: var(--fg); border: 1px solid #555; border-radius: 4px;\n    padding: 6px; font: 13px Consolas, monospace; }\n  .spacer { flex: 1; }\n  #list { list-style: none; margin: 10px 0 0; padding: 6px; background: var(--deep); border-radius: 6px; min-height: 64px;\n    font: 13px Consolas, monospace; }\n  #list li { display: flex; align-items: center; gap: 8px; padding: 3px 4px; }\n  #list li .x { margin-left: auto; padding: 2px 8px; font-size: 12px; }\n  #list li.empty { color: #666; font-family: inherit; }\n  .hint { color: var(--muted); font-size: 12.5px; margin-top: 8px; }\n  .opts label { display: block; margin: 3px 0; cursor: pointer; }\n  .opts b { display: inline-block; width: 44px; }\n\n  .bottom { display: flex; gap: 10px; align-items: center; margin-top: 4px; }\n  progress { flex: 1; height: 14px; accent-color: var(--accent); }\n  #status { color: var(--muted); font-size: 13px; margin-top: 8px; min-height: 18px; }\n  #result { display: none; margin-top: 10px; background: #1f3b2c; border: 1px solid var(--keep); border-radius: 8px; padding: 12px; }\n  #result a { color: #7fe0a8; font-weight: bold; }\n  .keys { color: #777; font-size: 12px; margin-top: 14px; line-height: 1.7; }\n  kbd { background: var(--line); border-radius: 3px; padding: 0 5px; font: 11px Consolas, monospace; color: var(--fg); }\n  .privacy { color: var(--muted); font-size: 12px; margin-top: 4px; }\n  @media (max-width: 640px) {\n    .time { width: 100%; }\n    input.t { width: 100px; }\n  }\n :root{--bg:#101c2c;--panel:#192b3e;--line:#2b4056;--keep:#22b99a;--accent:#186bd7;--muted:#b5c4d4}\n.wrap{padding:20px} #preview{background:#107568} #fileInfo,#status{overflow-wrap:anywhere} .row,.nav,.bottom{flex-wrap:wrap} #tl{touch-action:none} [hidden]{display:none!important} @media(max-width:650px){.ticks span:nth-child(even){display:none}.wrap{padding:12px}}\n</style>\n</head>\n<body>\n<div class=\"wrap\">\n  <header>\n    <h1>영상 편집</h1>\n    <button id=\"btnOpen\">파일 열기</button>\n    <button hidden id=\"raw\">원본 저장</button><span class=\"file-info\" id=\"fileInfo\">설치 없이 브라우저에서 영상 자르기</span>\n  </header>\n\n  <div id=\"drop\">\n    <b>여기에 영상 파일을 끌어다 놓거나 클릭하세요</b>\n    MP4 · MOV · M4V · MKV · WEBM<br><br>\n    <span class=\"privacy\">🔒 영상은 인터넷에 올라가지 않고 이 컴퓨터(브라우저) 안에서만 처리됩니다.</span>\n  </div>\n  <input type=\"file\" id=\"fileInput\" accept=\"video/*,.mp4,.mov,.m4v,.mkv,.webm,.ts\" hidden>\n\n  <div id=\"editor\">\n    <video id=\"video\" controls playsinline preload=\"auto\"></video>\n\n    <div id=\"tl\">\n      <div class=\"bar\" id=\"bar\"></div>\n      <div class=\"pend\" id=\"pend\" hidden></div>\n      <div class=\"head\" id=\"head\"></div>\n      <div class=\"ticks\" id=\"ticks\"></div>\n    </div>\n\n    <div class=\"nav\">\n      <span class=\"time\" id=\"time\">00:00:00.000 / 00:00:00.000</span>\n      <button data-step=\"-10\">-10초</button>\n      <button data-step=\"-1\">-1초</button>\n      <button data-step=\"-f\">-1/30초</button>\n      <button id=\"btnPlay\">▶ 재생</button>\n      <button data-step=\"f\">+1/30초</button>\n      <button data-step=\"1\">+1초</button>\n      <button data-step=\"10\">+10초</button>\n    </div>\n\n    <div class=\"panel\"><div class=\"row\" style=\"margin-bottom:12px\"><button id=\"front\">현재 위치 앞 삭제</button><button id=\"back\">현재 위치 뒤 삭제</button><button id=\"preview\">편집본 미리보기</button></div>\n      <div class=\"row\">\n        <span class=\"label-cut\">버릴 구간</span>\n        <button id=\"btnIn\">① 여기부터 버리기 (S)</button>\n        <input class=\"t\" id=\"entIn\" placeholder=\"--:--:--.---\">\n        <button id=\"btnOut\">② 여기까지 버리기 (E)</button>\n        <input class=\"t\" id=\"entOut\" placeholder=\"--:--:--.---\">\n        <span class=\"spacer\"></span>\n        <button class=\"cut\" id=\"btnCut\">✂ 잘라내기 (X)</button>\n      </div>\n      <ul id=\"list\"></ul>\n      <div class=\"row\" style=\"margin-top:6px\">\n        <span class=\"hint\" id=\"hint\"></span>\n        <span class=\"spacer\"></span>\n        <button id=\"btnClear\">전체 되돌리기</button>\n      </div>\n    </div>\n\n    <div class=\"panel opts\">\n      <label><b>방식</b><input type=\"radio\" name=\"mode\" value=\"copy\"> 빠르게 · 재인코딩 없이 복사합니다. 키프레임 위치에 따라 삭제한 장면이 일부 남을 수 있습니다.</label>\n      <label><b></b><input type=\"radio\" name=\"mode\" value=\"precise\" checked> 정밀 · H.264 / AAC로 다시 인코딩합니다. WebM 변환과 정밀한 구간 편집에 권장합니다.</label>\n    </div>\n\n    <div class=\"bottom\">\n      <progress id=\"prog\" max=\"1000\" value=\"0\"></progress>\n      <button id=\"btnCancel\" hidden>취소</button>\n      <button class=\"save\" id=\"btnSave\">MP4 저장</button>\n    </div>\n    <div id=\"status\"></div>\n    <div id=\"result\"></div>\n\n    <div class=\"keys\">\n      단축키: <kbd>Space</kbd> 재생/정지 · <kbd>←</kbd><kbd>→</kbd> 1초 · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1/30초 ·\n      <kbd>PgUp</kbd><kbd>PgDn</kbd> 10초 · <kbd>S</kbd> 여기부터 버리기 · <kbd>E</kbd> 여기까지 버리기 · <kbd>X</kbd> 잘라내기<br>\n      영상 끝 자르기: 버릴 장면으로 이동 → <b>① 여기부터 버리기</b> → <b>저장하기</b>\n    </div>\n  </div>\n</div>\n\n<script >\nconst $ = (id) => document.getElementById(id);\nconst video = $(\"video\");\nconst S = { file: null, dur: 0, cuts: [], inT: null, outT: null, busy: false, url: null, outUrl: null };\nlet ff = null, ffLoading = null;\n\n// ---------- time utils ----------\nconst fmt = (sec) => {\n  sec = Math.max(0, sec || 0);\n  let ms = Math.round(sec * 1000);\n  const h = Math.floor(ms / 3600000); ms -= h * 3600000;\n  const m = Math.floor(ms / 60000); ms -= m * 60000;\n  const s = Math.floor(ms / 1000); ms -= s * 1000;\n  const p = (n, w = 2) => String(n).padStart(w, \"0\");\n  return `${p(h)}:${p(m)}:${p(s)}.${p(ms, 3)}`;\n};\nconst parseT = (txt) => {\n  txt = txt.trim().replace(\",\", \".\");\n  if (!txt) return null;\n  const parts = txt.split(\":\");\n  if (parts.length > 3 || parts.some((x) => x === \"\" || isNaN(x))) return NaN;\n  return parts.reduce((a, x) => a * 60 + parseFloat(x), 0);\n};\nconst mb = (b) => (b / 1048576).toLocaleString(undefined, { maximumFractionDigits: 1 }) + \" MB\";\n\n// ---------- open file ----------\n$(\"btnOpen\").onclick = () => $(\"fileInput\").click();\n$(\"drop\").onclick = () => $(\"fileInput\").click();\n$(\"fileInput\").onchange = (e) => e.target.files[0] && openFile(e.target.files[0]);\nfor (const el of [document.body]) {\n  el.addEventListener(\"dragover\", (e) => { e.preventDefault(); $(\"drop\").classList.add(\"over\"); });\n  el.addEventListener(\"dragleave\", () => $(\"drop\").classList.remove(\"over\"));\n  el.addEventListener(\"drop\", (e) => {\n    e.preventDefault(); $(\"drop\").classList.remove(\"over\");\n    const f = e.dataTransfer.files[0]; if (f) openFile(f);\n  });\n}\n\nfunction openFile(file) {\n  if (S.busy) return;\n  if(S.file && allCuts().length && !confirm('현재 편집 구간을 지우고 다른 영상을 열까요?'))return;\n  video.pause();resetPreview();$('fileInput').value='';\n  if(S.outUrl){URL.revokeObjectURL(S.outUrl);S.outUrl=null}\n  document.querySelector('[value=precise]').checked=true;\n  $('raw').hidden=false;\n  S.file = file; S.cuts = []; S.inT = S.outT = null; S.dur = 0;\n  if (S.url) URL.revokeObjectURL(S.url);\n  S.url = URL.createObjectURL(file);\n  video.src = S.url;\n  $(\"fileInfo\").textContent = `${file.name}  (${mb(file.size)})`;\n  document.title = `MP4 Cutter - ${file.name}`;\n  $(\"drop\").style.display = \"none\";\n  $(\"editor\").style.display = \"block\";\n  $(\"result\").style.display = \"none\";\n  $(\"status\").textContent = \"\";\n  $(\"prog\").value = 0;\n  refresh();\n   // 미리 엔진 받아두기\n}\nvideo.addEventListener(\"loadedmetadata\", () => {\n  if(!Number.isFinite(video.duration)){\n video.addEventListener('seeked',()=>{S.dur=Number.isFinite(video.duration)?video.duration:video.currentTime;seek(0);drawTicks();refresh()},{once:true});video.currentTime=1e10;return}\n S.dur=video.duration;\n  drawTicks(); refresh();\n});\nvideo.addEventListener(\"error\", () => {\n  $(\"status\").textContent = \"⚠ 이 브라우저에서 미리보기를 재생할 수 없는 형식입니다. (HEVC 등) Chrome/Edge 최신 버전을 사용해 보세요.\";\n});\nvideo.addEventListener(\"timeupdate\", drawHead);\nvideo.addEventListener(\"seeked\", drawHead);\nvideo.addEventListener(\"play\", () => $(\"btnPlay\").textContent = \"⏸ 정지\");\nvideo.addEventListener(\"pause\", () => $(\"btnPlay\").textContent = \"▶ 재생\");\n\n// ---------- navigation ----------\nconst pos = () => video.currentTime || 0;\nfunction seek(t) { if (!S.dur) return; video.currentTime = Math.max(0, Math.min(t, S.dur)); drawHead(); }\nfunction step(d) {\n  if (d === \"f\" || d === \"-f\") { video.pause(); d = (d === \"f\" ? 1 : -1) / 30; }\n  seek(pos() + Number(d));\n}\ndocument.querySelectorAll(\"[data-step]\").forEach((b) => b.onclick = () => step(b.dataset.step));\n$(\"btnPlay\").onclick = () => video.paused ? video.play() : video.pause();\n\nconst tl = $(\"tl\");\nfunction tlSeek(e) {\n  const r = $(\"bar\").getBoundingClientRect();\n  seek(((e.clientX - r.left) / r.width) * S.dur);\n}\ntl.addEventListener(\"pointerdown\", (e) => { tl.setPointerCapture(e.pointerId); tlSeek(e); });\ntl.addEventListener(\"pointermove\", (e) => { if (e.buttons) tlSeek(e); });\n\n// ---------- timeline drawing ----------\nconst pct = (t) => (S.dur ? (t / S.dur) * 100 : 0);\nfunction drawTicks() {\n  const n = 8, el = $(\"ticks\"); el.innerHTML = \"\";\n  for (let i = 0; i <= n; i++) {\n    const s = document.createElement(\"span\");\n    s.style.left = (i / n) * 100 + \"%\";\n    s.textContent = fmt((S.dur * i) / n).slice(0, 8);\n    el.appendChild(s);\n  }\n}\nfunction drawHead() {\n  const r = $(\"bar\");\n  $(\"head\").style.left = `calc(10px + ${pct(pos())} * (100% - 20px) / 100)`;\n  $(\"time\").textContent = `${fmt(pos())} / ${fmt(S.dur)}`;\n}\nfunction drawTimeline() {\n  const bar = $(\"bar\");\n  bar.querySelectorAll(\".seg\").forEach((x) => x.remove());\n  for (const [s, e] of S.cuts) {\n    const d = document.createElement(\"div\");\n    d.className = \"seg\"; d.style.left = pct(s) + \"%\"; d.style.width = pct(e - s) + \"%\";\n    bar.appendChild(d);\n  }\n  const p = $(\"pend\");\n  if (pending()) {\n    p.hidden = false;\n    p.style.left = `calc(10px + ${pct(S.inT)} * (100% - 20px) / 100)`;\n    p.style.width = `calc(${pct(S.outT - S.inT)} * (100% - 20px) / 100)`;\n  } else p.hidden = true;\n  drawHead();\n}\n\n// ---------- cut logic ----------\nconst pending = () => S.inT != null && S.outT != null && S.outT - S.inT >= 0.05;\nconst allCuts = () => pending() ? [...S.cuts, [S.inT, S.outT]] : [...S.cuts];\nfunction kept() {\n  const cuts = allCuts().sort((a, b) => a[0] - b[0]);\n  const merged = [];\n  for (const [s, e] of cuts) {\n    if (merged.length && s <= merged[merged.length - 1][1]) merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], e);\n    else merged.push([s, e]);\n  }\n  const out = []; let t = 0;\n  for (const [s, e] of merged) { if (s - t >= 0.05) out.push([t, s]); t = Math.max(t, e); }\n  if (S.dur - t >= 0.05) out.push([t, S.dur]);\n  return out;\n}\n\nfunction setIn() {\n  if (!S.dur) return;\n  S.inT = pos();\n  if (S.outT == null || S.outT <= S.inT) S.outT = S.dur;\n  refresh();\n}\nfunction setOut() {\n  if (!S.dur) return;\n  S.outT = pos();\n  if (S.inT == null || S.inT >= S.outT) S.inT = 0;\n  refresh();\n}\nfunction addCut() {\n  if (!S.dur) return;\n  if (!pending()) { alert(\"먼저 [① 여기부터 버리기] 또는 [② 여기까지 버리기]로 버릴 부분을 선택하세요.\"); return; }\n  S.cuts.push([S.inT, S.outT]); S.cuts.sort((a, b) => a[0] - b[0]);\n  S.inT = S.outT = null;\n  refresh();\n}\nfunction entrySet(which) {\n  const el = which === \"in\" ? $(\"entIn\") : $(\"entOut\");\n  const v = parseT(el.value);\n  if (v === null) return;\n  if (isNaN(v)) { refresh(); return; }\n  const t = Math.max(0, Math.min(v, S.dur));\n  if (which === \"in\") { S.inT = t; if (S.outT == null || S.outT <= t) S.outT = S.dur; }\n  else { S.outT = t; if (S.inT == null || S.inT >= t) S.inT = 0; }\n  refresh();\n}\n$(\"btnIn\").onclick = setIn;\n$(\"btnOut\").onclick = setOut;\n$(\"btnCut\").onclick = addCut;\n$(\"btnClear\").onclick = () => { S.cuts = []; S.inT = S.outT = null; refresh(); };\nfor (const [id, w] of [[\"entIn\", \"in\"], [\"entOut\", \"out\"]]) {\n  $(id).addEventListener(\"change\", () => entrySet(w));\n  $(id).addEventListener(\"keydown\", (e) => { if (e.key === \"Enter\") { entrySet(w); e.target.blur(); } });\n}\n\nfunction refresh() {\n  $(\"entIn\").value = S.inT == null ? \"\" : fmt(S.inT);\n  $(\"entOut\").value = S.outT == null ? \"\" : fmt(S.outT);\n  const ul = $(\"list\"); ul.innerHTML = \"\";\n  if (!S.cuts.length) ul.innerHTML = '<li class=\"empty\">잘라낸 부분이 여기에 표시됩니다</li>';\n  S.cuts.forEach(([s, e], i) => {\n    const li = document.createElement(\"li\");\n    li.innerHTML = `✂ ${i + 1}. ${fmt(s)} → ${fmt(e)} <span style=\"color:#999\">(${fmt(e - s)} 버림)</span>`;\n    li.style.cursor = \"pointer\";\n    li.onclick = () => seek(s);\n    const x = document.createElement(\"button\");\n    x.className = \"x\"; x.textContent = \"되돌리기\";\n    x.onclick = (ev) => { ev.stopPropagation(); S.cuts.splice(i, 1); refresh(); };\n    li.appendChild(x); ul.appendChild(li);\n  });\n  const k = kept().reduce((a, [s, e]) => a + e - s, 0);\n  let msg = S.dur ? `남는 길이 ${fmt(k)}  (원본 ${fmt(S.dur)})` : \"\";\n  if (pending()) msg += \"  ·  주황색 = 버릴 부분 → [✂ 잘라내기] 또는 바로 [저장하기]\";\n  else if (!S.cuts.length && S.dur) msg += \"  ·  버릴 장면으로 이동해서 [① 여기부터 버리기]를 누르세요\";\n  $(\"hint\").textContent = msg;\n  drawTimeline();\n}\n\n// ---------- keyboard ----------\ndocument.addEventListener(\"keydown\", (e) => {\n  if (S.busy || !S.dur || e.target.tagName === \"INPUT\" || e.ctrlKey || e.metaKey || e.altKey) return;\n  const k = e.key;\n  const map = {\n    ArrowLeft: () => step(e.shiftKey ? \"-f\" : -1), ArrowRight: () => step(e.shiftKey ? \"f\" : 1),\n    PageUp: () => step(-10), PageDown: () => step(10), Home: () => seek(0), End: () => seek(S.dur),\n    \" \": () => $(\"btnPlay\").click(), s: setIn, S: setIn, e: setOut, E: setOut, x: addCut, X: addCut,\n  };\n  if (map[k]) { e.preventDefault(); map[k](); }\n});\n\nfunction runWorker(){\n self.onmessage=async({data:{file,segs,precise}})=>{\n try{\n const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core';\n importScripts(base+'.js');\n const res=await fetch(base+'.wasm');\n if(!res.ok)throw Error('엔진 다운로드 실패');\n const f=await createFFmpegCore({wasmBinary:await res.arrayBuffer(),locateFile:p=>base+'.wasm'});\n const fs=f.FS;\n fs.mkdir('/in');fs.mount(fs.filesystems.WORKERFS,{files:[file]},'/in');\n let last=[],offset=0,len=0;\n f.setLogger(({message})=>{last.push(message);if(last.length>6)last.shift()});\n f.setProgress(({time})=>{if(time>0)postMessage({time:offset+Math.min(len,time/1e6)})});\n function run(args){\n const rc=f.exec(...args);f.reset();\n if(rc!==0)throw Error(last.join('\\n')||'인코딩 실패');\n }\n let list='';\n for(let i=0;i<segs.length;i++){\n const [a,b]=segs[i]; len=b-a;\n postMessage({status:'구간 처리 중  '+(i+1)+' / '+segs.length});\n const dest=segs.length===1?'out.mp4':'clip'+i+'.mp4';\n const args=['-ss',a.toFixed(5),'-i','/in/'+file.name,'-t',len.toFixed(5),'-map','0:v:0','-map','0:a:0?'];\n if(precise) args.push('-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:v','libx264','-preset','superfast','-crf','21','-pix_fmt','yuv420p','-af','aresample=async=1:first_pts=0,apad','-c:a','aac','-b:a','192k');\n else args.push('-c','copy','-avoid_negative_ts','make_zero');\n run([...args,'-movflags','+faststart',dest]);offset+=len;list+=\"file '\"+dest+\"'\\n\";\n }\n if(segs.length>1){\n postMessage({status:'구간 연결 중…'});fs.writeFile('list.txt',list);\n run(['-f','concat','-safe','0','-i','list.txt','-c','copy','-movflags','+faststart','out.mp4']);\n }\n const data=fs.readFile('out.mp4');if(!data.length)throw Error('출력 없음');\n postMessage({data},[data.buffer]);\n }catch(e){postMessage({error:String(e)})}\n }\n}\nlet worker;\nfunction finish(msg){\n if(worker)worker.terminate();worker=null;setBusy(false);$('status').textContent=msg;\n}\nfunction exportVideo(){\n if(S.busy||!S.dur)return;\n const segs=kept(),total=segs.reduce((n,[a,b])=>n+b-a,0);\n if(!total)return alert('남는 구간이 없습니다. 선택을 확인하세요.');\n const precise=document.querySelector('[value=precise]').checked;\n setBusy(true);$('result').style.display='none';$('status').textContent='편집 엔진 준비 중… (약 31 MB)';\n const url=URL.createObjectURL(new Blob(['('+runWorker.toString()+')()'],{type:'text/javascript'}));\n try{\n worker=new Worker(url);\n worker.onerror=e=>finish('엔진 실행 실패 · 인터넷 연결을 확인하세요. '+e.message);\n worker.onmessage=({data:m})=>{\n if(m.error)return finish('저장 실패 · '+(precise?'인터넷 연결과 메모리를 확인하세요. ':'정밀 모드로 다시 시도하세요. ')+m.error.slice(-220));\n if(m.status)$('status').textContent=m.status;\n if(m.time)$('prog').value=Math.max(+$('prog').value,Math.min(970,m.time/total*970));\n if(!m.data)return;\n if(S.outUrl)URL.revokeObjectURL(S.outUrl);\n S.outUrl=URL.createObjectURL(new Blob([m.data],{type:'video/mp4'}));\n const a=document.createElement('a');a.href=S.outUrl;a.download=S.file.name.replace(/\\.[^.]+$/,'')+'_edit.mp4';a.textContent=a.download+' · '+mb(m.data.length)+' 다시 다운로드';\n $('result').replaceChildren(a);$('result').style.display='block';$('prog').value=1000;\n finish('편집 완료 · 다운로드 목록을 확인하세요.');a.click();\n };\n worker.postMessage({file:S.file,segs,precise});\n }catch(e){finish(String(e))}finally{URL.revokeObjectURL(url)}\n}\n$('btnSave').onclick=exportVideo;\n$('btnCancel').onclick=()=>finish('저장을 취소했습니다.');\nfunction setBusy(b){\n S.busy=b;$('btnCancel').hidden=!b;\n document.querySelectorAll('button:not(#btnCancel),input').forEach(el=>el.disabled=b);\n if(b){$('prog').value=0;video.pause()}\n}\nwindow.loadClip=openFile;\nwindow.isBusy=()=>S.busy;\n$('raw').onclick=()=>{const a=document.createElement('a');a.download=S.file.name;a.href=S.url;a.click()};\n$('front').onclick=()=>{if(pos()>=.05){S.inT=0;S.outT=pos();addCut()}};\n$('back').onclick=()=>{if(S.dur-pos()>=.05){S.inT=pos();S.outT=S.dur;addCut()}};\n$('preview').onclick=()=>{\n if(!kept().length)return alert('남는 구간이 없습니다.');\n if(S.preview){video.pause();return}\n S.preview=true;$('preview').textContent='미리보기 중지';seek(kept()[0][0]);video.play().catch(resetPreview);\n};\nfunction resetPreview(){S.preview=false;$('preview').textContent='편집본 미리보기'}\nvideo.addEventListener('pause',resetPreview);\nsetInterval(()=>{if(!S.preview||video.seeking)return;\n const next=kept().find(([a,b])=>b>pos());if(!next)video.pause();else if(pos()<next[0])seek(next[0]);\n},25);\nnew ResizeObserver(()=>frameElement.style.height=document.querySelector('.wrap').offsetHeight+4+'px').observe(document.querySelector('.wrap'));\n<\/script></body></html>";
+function showPage(mode){
+ if(S||picking)return false;
+ if(frame.contentWindow.isBusy?.()){alert('MP4 저장이 끝나면 전환할 수 있습니다.');return false}
+ const edit=mode==='edit';
+ document.querySelectorAll('video,audio').forEach(v=>v.pause());
+ if(!edit)frame.contentDocument.querySelector('video')?.pause();
+ frame.hidden=!edit;$('studio').hidden=$('options').hidden=edit;
+ for(const key of ['capture','audio','edit'])$(key+'Tab').classList.toggle('active',mode===key);
+ if(!edit){
+ const vid=mode==='capture';
+ $('guide').querySelector('b').textContent=vid?'유튜브 탭을 준비하세요':'녹음할 탭을 준비하세요';
+ if(vid!==$('optVideo').checked){setStatus('stIdle');$('timer').textContent='00:00';$('optAutoStop').checked=!vid;$('optVideo').checked=vid;syncOpts();syncButtons()}
+ }
+ window.scrollTo(0,0);return true;
+}
+function editRecording(r){
+ if(!showPage('edit'))return;
+ const f=new File([r.video],(r.name||'SoundHaus').replace(/[\\/:*?"<>|]/g,'_')+(/mp4/.test(r.video.type)?'.mp4':'.webm'),{type:r.video.type});
+ frame.contentWindow.loadClip(f);
+}
+for(const key of ['capture','audio','edit'])$(key+'Tab').onclick=()=>showPage(key);
+$('openLocal').onclick=()=>{if(showPage('edit'))frame.contentDocument.getElementById('fileInput').click()};
+applyLang(); tabIdle();showPage('capture');
 </script>
 </body>
 </html>

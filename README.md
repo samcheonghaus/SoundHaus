@@ -1,58 +1,21 @@
-# SoundHaus
+# SoundHaus Studio
 
-**Play YouTube and record each track as it plays.**
+GitHub Pages의 게시 폴더에 index.html을 놓으세요. 기존 편집기를 유지하려면 별도 저장소 또는 studio 하위 폴더를 이용하세요. 로컬에서는 HTML을 다운로드한 뒤 PC용 Chrome 또는 Edge에서 여세요.
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+## 녹화
+1. 다른 탭에서 사용 권한이 있는 영상을 열고 시작할 위치에서 일시정지합니다.
+2. 화면 녹화에서 녹화 시작을 누르고 탭을 고릅니다. 탭 오디오 공유를 켭니다.
+3. 준비 완료가 표시되면 재생합니다. 기본적으로 소리가 처음 날 때부터 기록합니다. 무음 도입부도 필요하면 설정에서 소리가 나면 시작을 해제하세요. 탭 오디오 공유는 계속 필요합니다.
+4. 정지 후 편집 또는 브라우저의 공유 중지를 누릅니다. 긴 녹화는 메모리를 많이 사용하므로 적당한 길이로 나누고 원본을 먼저 저장하세요. 새로고침하거나 창을 닫으면 작업 내용이 사라집니다.
 
-[**▶ Try it live**](https://samcheonghaus.github.io/SoundHaus/) · [한국어 README (Korean)](./README.ko.md)
+## 편집
+- 파일 열기로 컴퓨터의 영상도 가져올 수 있습니다.
+- 앞뒤 삭제 버튼 또는 S와 E로 버릴 구간을 지정하고 X로 확정하세요. 여러 번 반복할 수 있습니다. 주황색으로 선택 중인 구간도 저장 시 삭제됩니다.
+- 미리보기로 남는 내용을 살펴본 뒤 MP4 저장을 누르세요. 정밀 모드는 다시 인코딩합니다. 빠른 모드는 키프레임에 따라 구간 경계가 달라질 수 있습니다. 최종 파일도 확인하세요.
+- MP3와 WAV는 원본 목록의 오디오 저장 기능입니다. 영상 편집 결과는 MP4로 저장합니다.
 
-SoundHaus is a recorder that runs from a **single HTML file**. Paste a YouTube link, the video plays inside SoundHaus, and each track is recorded from the exact moment it starts to the moment it ends — saved as **MP3, WAV or MP4**. No installation, no account, no server.
+## 외부 연결
+영상은 브라우저 안에서 처리합니다. 편집본 저장은 jsDelivr의 FFmpeg.wasm core 0.12.10, MP3 저장은 cdnjs의 lamejs를 불러옵니다. 제목 검색은 선택 사항이며 noembed 또는 YouTube에 영상 ID를 보냅니다. 유튜브 URL 직접 다운로드는 지원하지 않습니다.
 
-## How to use
-
-1. Open [samcheonghaus.github.io/SoundHaus](https://samcheonghaus.github.io/SoundHaus/) in Chrome or Edge.
-2. **Paste** a YouTube video or playlist link — it loads right away.
-3. Press **[● Start recording]** → press **Share** once.
-4. Recording stops when the track ends. **Save as MP3** from the list.
-
-## Features
-
-- **Track-accurate recording** — start and stop follow the player's own play / pause / ended signals, not silence guessing.
-- **Whole playlists** — with "Whole playlist", every track becomes its own file **named after the video** (`01 Track title.mp3` …).
-- **Player controls** — ⏮ ▶ ⏭ or the player itself. Pausing pauses the recording; skipping mid-track marks the earlier one as "partial".
-- **Clean digital capture** — not through speakers or a microphone, so PC volume and room noise do not matter.
-- **Formats** — MP3 (128–320 kbps), lossless WAV, and MP4 video cropped to the player.
-- **Save all as MP3** — pick a folder once and save a whole playlist.
-- **Trim silence**, **record your microphone too** (sing or play along).
-- **Record another tab or app** — for sites other than YouTube or desktop apps; starts with the sound, stops after 2 s of silence.
-- While recording, the tab title shows a **red ● and the time**, visible from any tab.
-- Korean / English interface.
-
-## Notes
-
-- Works in **Chrome or Edge on a PC**.
-- YouTube blocks playback inside pages opened directly from disk (`C:/…`). **Open the web address (GitHub Pages).** "Record another tab" works from a local file too.
-- Videos whose owners disabled embedding will not play inside SoundHaus — use "Record another tab" on the YouTube tab instead.
-- Ads that play before a video may be recorded too.
-
-## Copyright
-
-Use recordings for **personal listening only**. Re-uploading or distributing copyrighted music may infringe copyright; please also respect YouTube's Terms of Service. Recordings stay on your computer and are never uploaded.
-
-## Tech
-
-Single HTML file + vanilla JavaScript.
-
-| Component | Used for |
-|---|---|
-| YouTube IFrame Player API | Playback and state events |
-| Screen Capture API (`getDisplayMedia`) | Capturing the tab's audio (and video) digitally |
-| Web Audio · AudioWorklet | Lossless PCM capture and level meters |
-| MediaRecorder · Region Capture | MP4 video cropped to the player |
-| [lamejs](https://github.com/zhuker/lamejs) (LGPL-3.0) | MP3 encoding — loaded from a CDN on first MP3 save |
-
-## License
-
-**GNU General Public License v3.0** ([LICENSE](./LICENSE)) · © 2026 Kim Jin Baek (samcheonghaus)
-
-The single `index.html` file **is** the complete source code.
+SoundHaus © 2026 Kim Jin Baek · GPL-3.0-or-later · https://www.gnu.org/licenses/gpl-3.0.html
+MP4 Cutter · https://samcheonghaus.github.io/mp4-cutter/
