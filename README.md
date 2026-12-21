@@ -1,6 +1,15 @@
 # SoundHaus Studio
 
-GitHub Pages의 게시 폴더에 index.html을 놓으세요. 기존 편집기를 유지하려면 별도 저장소 또는 studio 하위 폴더를 이용하세요. 로컬에서는 HTML을 다운로드한 뒤 PC용 Chrome 또는 Edge에서 여세요.
+GitHub Pages SoundHaus 저장소의 게시 폴더(기존 index.html 위치)에 새 index.html을 덮어쓰세요. 별도 파일이나 설치는 필요하지 않습니다. 기존 index.html을 백업해 두는 것을 권장합니다. PC용 Chrome 또는 Edge를 사용하세요.
+
+## 클래식 카세트 · Classic Cassette Edition
+- 한국어 / EN 버튼으로 녹화, 녹음, 설정, 원본 목록과 영상 편집기 언어를 함께 전환합니다. 브라우저 로컬 저장소에서 언어 설정을 기억합니다.
+- 실제 기록이 시작될 때 양쪽 릴이 회전하고, 일시정지·종료·취소 때 멈춥니다. 소리를 기다리는 중에는 릴이 회전하지 않습니다.
+- 클래식 물리 키 형태의 녹화/녹음, 일시정지/재개, 정지 후 편집 또는 저장, 취소와 좌우 레벨 미터를 제공합니다. OS에서 모션 감소가 켜져 있으면 릴 애니메이션은 생략합니다.
+- 기존 녹음/녹화 엔진, 무음 자동 정지, 예약 정지, 마이크, MP3/WAV 저장 및 MP4 영상 편집 기능을 유지합니다.
+
+## English quick start
+Replace the published index.html in the SoundHaus GitHub Pages repository with the included index.html. Choose 한국어 or EN at the top. Select Screen recording or Audio only, press Record, choose the browser tab and share its audio. The reels spin only while recording and stop when paused or stopped. Video recordings open in the editor after stopping. Export the original or the edited MP4 before closing the page.
 
 ## 녹화
 1. 다른 탭에서 사용 권한이 있는 영상을 열고 시작할 위치에서 일시정지합니다.
