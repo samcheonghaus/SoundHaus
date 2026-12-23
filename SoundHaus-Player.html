@@ -130,6 +130,13 @@ button.primary{background:#c60b1e!important;border-color:#c60b1e!important}butto
 footer,.footer-mark{color:#4f6672!important}
 @media(max-width:640px){.site-links a{padding:8px 9px;font-size:12px}header span[data-i=sub],.brand em{display:none}.hin{flex-wrap:wrap}.transport{padding:5px 5px 7px!important}}
 @media(max-width:480px){.cassette{padding:9px 12px 4px!important}.volume{flex-basis:100%}.volume input{max-width:none}.transport button{font-size:9px!important}.hin{gap:8px!important;padding-inline:10px!important}.hin b{font-size:17px!important}.mark{width:32px!important;height:32px!important}.site-links{gap:2px}.site-links a{padding:8px 6px!important}.language-switch button{padding:7px 7px!important;font-size:11.5px}}
+/* narrow phones: nothing in the deck may be wider than the screen */
+.deck{grid-template-columns:minmax(0,1fr)!important}.deck>*{min-width:0}
+@media(max-width:480px){.cassette-window{height:clamp(84px,33vw,150px)!important}}
+@media(max-width:380px){.hin{gap:6px!important;padding-inline:8px!important}.hin b{font-size:15px!important}.mark{width:28px!important;height:28px!important}.site-links{gap:0}.site-links a{padding:8px 5px!important;font-size:11.5px}.language-switch button{padding:7px 6px!important;font-size:11px}}
+.cassette-head{min-width:0}.cassette-head strong,.side-letter{flex:none}.tape-format{flex:0 1 auto!important;min-width:0;overflow:hidden;white-space:nowrap}
+.transport button{min-width:0;overflow:hidden}.transport .symbol{max-width:100%}
+@media(max-width:380px){.transport .symbol{font-size:15px!important;letter-spacing:-2px}.transport{gap:3px!important}}
 </style>
 </head>
 <body>
